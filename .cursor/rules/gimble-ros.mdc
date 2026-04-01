@@ -1,0 +1,62 @@
+---
+description: Gimble ROS2 — gimble-ros platform-specific rules
+globs: gimble-ros/**/*
+alwaysApply: false
+---
+
+# gimble-ros
+
+ROS2 context collection, CLI (`gim`), and telemetry HTTP server.
+
+## Runtime Environment
+
+```
+Windows (C:\)                  WSL2 (Ubuntu 24.04)
+  Isaac Sim 5.1.0  ─ FastDDS ──→  ROS2 Jazzy (native)
+  + ROS2 Bridge       multicast       ↑
+  + Jazzy           ROS_DOMAIN_ID=0  gim analyze ros2
+                                       ↓
+                                   ~/.config/gimble/ros/
+```
+
+- Isaac Sim runs **natively on Windows** — never inside WSL or Docker.
+- ROS2 is installed **natively in WSL2** (`/opt/ros/*/`) or runs inside Docker.
+- FastDDS multicast bridges Windows ↔ WSL2 with no special DDS config.
+- `gim` runs in WSL2 and calls `ros2` commands via the runner.
+- `--container <id>` is available as an optional flag for Docker-based setups.
+
+## Key Packages
+
+- `internal/ros` — collectors: graph, logs, diagnostics, tracing
+- `chat/tools` — `AnalyzeROSSystem` aggregator (used by AI agent)
+- `chat/ingest` — context ingestion pipeline (FormatPrompt + LLM call)
+- `cmd/gim/main.go` — CLI entry point (`gim analyze ros2`, etc.)
+- `cmd/telemetry/main.go` — HTTP server entry point (port 8001)
+
+## ROS2 Version Policy
+
+**Never hardcode a ROS2 distro name** (`jazzy`, `humble`, etc.).
+Always auto-detect via `$ROS_DISTRO` or glob `/opt/ros/*/setup.bash`.
+
+## Runner Types
+
+- **ExecRunner** — runs `ros2` commands natively in WSL2; auto-sources `/opt/ros/*/setup.bash`
+- **DockerRunner** — `docker exec <id> bash -c "source ... && ros2 <command>"` for containerized ROS2
+
+## Collectors
+
+- **graph** — node/topic/service connectivity via `ros2` CLI
+- **logs** — node output from `~/.ros/log/latest/`
+- **diagnostics** — `ros2 doctor`, topic hz/bw
+- **tracing** — LTTng (rclcpp_callback_start events), babeltrace2 for CTF parsing
+
+## CLI
+
+- `gim analyze ros2` — full system snapshot
+- `gim graph ros2` — node/topic/service graph
+- `gim logs ros2` — node logs
+- `gim trace ros2` — LTTng tracing
+
+## Config
+
+- `~/.config/gimble/ros/` — snapshots, artifacts, system context

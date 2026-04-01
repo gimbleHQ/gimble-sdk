@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Pre-push hook: run sanity tests. Install with: make install-hooks
+set -e
+cd "$(git rev-parse --show-toplevel)"
+echo "Running sanity tests before push..."
+./tests/sanity.sh
+echo "Sanity passed. Pushing..."

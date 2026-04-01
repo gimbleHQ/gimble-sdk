@@ -1,0 +1,34 @@
+Platform Rules for gimble-ros (WSL2 / ROS2)
+
+Supported Environment
+WSL2 running Ubuntu 20.04+
+
+ROS2 running inside Docker containers or natively
+
+Isaac Sim running on Windows and communicating via host networking
+
+Log and Trace Directories
+ROS logs: ~/.ros/log/latest
+
+ROS traces: ~/.ros/tracing/
+
+If containerized ROS2 is used, these must be mounted into WSL for Gimble to read.
+
+ROS2 Detection Rules
+If ros2 is not found in PATH → assume DockerRunner
+
+If Docker container is provided via --docker <name> → force DockerRunner
+
+If multiple containers contain ROS2 → require explicit container name
+
+Networking Rules
+WSL must use host networking for ROS2 containers (--net=host)
+
+Isaac Sim topics must be reachable via host network
+
+Gimble must not assume multicast discovery works; fallback to topic introspection if needed
+
+Tracing Backend
+LTTng is the only supported backend in WSL
+
+If LTTng is missing → tracing is disabled with a warning

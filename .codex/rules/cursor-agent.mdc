@@ -1,0 +1,33 @@
+Cursor Agent Awareness
+
+A Cursor AI agent is responsible for integration and development in this repo.
+
+Rules for the Cursor agent live in .cursor/rules/. High-level rules (project.mdc, architecture.mdc) are system-agnostic. Platform-specific rules (e.g., gimble-ros.mdc) apply when working in that package.
+
+Rules for the Codex agent live in .codex/rules/. Platform-specific rules (e.g., platform-ros.mdc) document gimble-ros environment and validation.
+
+Division of Responsibilities
+Cursor agent owns:
+  - Go source code (internal/ros/, chat/tools/, chat/ingest/, cmd/)
+  - Docker build files (deploy/docker/Dockerfile, etc.)
+  - HTTP API design and endpoint behavior
+  - CLI design (gimble-ros/cmd/gim/main.go) and command grammar
+  - Test structure and verification steps
+
+Codex agent owns:
+  - Git tagging and semantic versioning
+  - Release pipeline and GitHub Actions workflows
+  - Changelog generation
+  - .deb packaging and artifact uploads
+  - build matrix validation
+
+Coordination Protocol
+When the Cursor agent adds a new binary, collector, or API endpoint, it must:
+  1. Update gimble-ros/cmd/telemetry/main.go if a new HTTP route is added.
+  2. Update .cursor/rules/architecture.mdc or .cursor/rules/gimble-ros.mdc as appropriate (generic vs platform-specific).
+  3. If the change affects gimble-ros packaging or validation, note in the commit message — Codex will pick this up for the next release.
+
+When Codex cuts a release, it validates against the Local Validation Rule in release.mdc.
+The gim analyze/graph/logs/trace ros2 commands must pass against a live ROS2 system (native WSL2).
+
+Do not touch: .cursor/rules/ files (owned by Cursor), Go source files, or Dockerfiles.

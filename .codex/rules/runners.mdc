@@ -1,0 +1,38 @@
+Runner Selection and Behavior
+
+Generic Pattern
+Two modes: native (commands in host env) vs container (commands via docker exec or equivalent)
+
+Selection: explicit flag (e.g., --docker <container>) overrides default; fallback to container when target env not available in host
+
+Error behavior: return actionable errors when neither native nor container is available
+
+gimble-ros (WSL2)
+Runner Types
+ExecRunner — for commands executed directly in WSL
+
+DockerRunner — for ROS2 commands executed inside a Docker container
+
+Selection Logic
+If --docker <container> is provided → use DockerRunner
+
+If ros2 is not available in WSL → use DockerRunner
+
+If both are available → prefer ExecRunner unless overridden
+
+DockerRunner Requirements
+Must wrap all ROS2 commands as: docker exec <container> ros2 <command> <args>
+
+Must detect container existence before running
+
+Must return structured errors if container is not running
+
+ExecRunner Requirements
+Must execute commands directly in WSL
+
+Must load ROS2 environment if available (/opt/ros/*/setup.bash)
+
+Must fail gracefully if ROS2 is not installed
+
+Tracing Backend
+If tracing backend is unavailable → disable tracing with warning

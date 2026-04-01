@@ -1,0 +1,10 @@
+# Build artifacts
+dist/
+.pkg/
+gimble-ros/gim
+gimble-ros/telemetry
+data/
+
+# Go
+*.exe
+*.test

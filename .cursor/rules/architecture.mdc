@@ -1,0 +1,45 @@
+---
+description: Gimble — collector architecture, runner selection, data flow
+globs: internal/**/*.go,chat/**/*.go,cmd/**/*.go
+alwaysApply: false
+---
+
+# Architecture
+
+## Runner Selection
+
+Platform packages use a `Runner` interface to execute commands. Two modes:
+
+- **Native runner** — runs commands directly in the host environment (e.g., sourced env, PATH)
+- **Container runner** — runs commands via `docker exec` or equivalent for containerized setups
+
+Selection logic: an explicit flag (e.g., `--container <id>`) overrides the default. When the target environment is not available in the host, fall back to the container runner. Never hardcode platform-specific paths or distro names in the high-level selection logic.
+
+## Collector Contract
+
+Each collector must:
+- Accept a `Runner` (not a concrete type)
+- Return a typed struct with a `.JSON() string` method
+- Use timeouts — never block indefinitely
+
+## System Context Graph
+
+The graph that the aggregator builds should grow over time to include:
+- Node connectivity (publisher/subscriber or equivalent edges)
+- Cross-process trace correlation
+- Time-series: multiple snapshots linked by timestamp and scenario ID
+
+Artifacts are keyed by `ROBOT_ID` + `GIMBLE_SCENARIO` + timestamp.
+
+## Trace Correlation (planned)
+
+Relate traces to:
+- Simulation ticks (via clock or equivalent timestamps)
+- State trajectories (joint state, pose, etc.)
+- Node restarts / crashes (from log collector)
+
+## HTTP API Conventions
+
+- `GET` endpoints are read-only, idempotent, safe to call frequently.
+- `POST /analyze` and `POST /trace` have side effects (write files, start tracing sessions).
+- Use appropriate timeouts per endpoint. Return `application/json` on success, plain text error on failure.

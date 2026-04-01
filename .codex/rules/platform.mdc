@@ -1,0 +1,14 @@
+Config Directories (System Agnostic)
+
+User config: ~/.config/gimble/
+
+System config: /etc/gimble/
+
+Package-scoped config: ~/.config/gimble/<package>/ (e.g., ros/ for gimble-ros)
+
+Precedence
+1. $GIMBLE_CONFIG
+2. ~/.config/gimble/config.yaml
+3. /etc/gimble/config.yaml
+
+Platform-specific environment, detection, and networking rules live in platform-<package>.mdc (e.g., platform-ros.mdc for gimble-ros).

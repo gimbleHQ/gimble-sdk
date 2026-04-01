@@ -1,0 +1,30 @@
+Packaging Rules (APT-Focused)
+
+Package Format (Generic)
+Debian .deb package targeting Ubuntu 20.04+
+
+Install locations: binaries in /usr/bin/, user config in ~/.config/gimble/<package>/
+
+Post-install: no system config required; user config created on first run
+
+Installable via: sudo apt install <package-name>
+
+gimble-ros
+Package name: gimble-ros
+
+Binaries: /usr/bin/gim, /usr/bin/gimble-telemetry
+
+User config (created on first run): ~/.config/gimble/ros/
+
+Dependencies
+Suggests: babeltrace2 (optional, for LTTng CTF trace parsing)
+
+No Python required
+
+No ROS2 dependency required on host (gim connects to ROS2 via ExecRunner or DockerRunner)
+
+Packaging Requirements
+Package must include:
+- gim binary
+- gimble-telemetry binary
+- license file (if present in repo)

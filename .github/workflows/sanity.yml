@@ -1,0 +1,42 @@
+name: Sanity
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: gimble-ros/go.mod
+
+      - name: Run sanity tests
+        run: ./tests/sanity.sh
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: sanity
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: gimble-ros/go.mod
+
+      - name: Install integration test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq
+
+      - name: Run integration tests
+        run: ./tests/integration.sh
